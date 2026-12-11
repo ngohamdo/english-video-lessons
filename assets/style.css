@@ -1,0 +1,125 @@
+/*
+VOICE: warm, playful classroom; short Vietnamese hints beside the English.
+IDEA: a recipe card: each lesson is a card with four steps you work down.
+PICTURE: the video frame at the top, large, with the clip's colours around it.
+COLOUR and TYPE: per-lesson main colour (tomato red here), soft tint, leaf accent; Fredoka + Nunito.
+LAYOUT: one column up to 980px; word cards in a wrapping grid; stacks on phones.
+*/
+:root{color-scheme:light dark;
+  --main:#d9412e;--soft:#fde3dc;--accent:#3f8f3a;
+  --bg:light-dark(#ffffff,#16110f);--ink:light-dark(#2a1d18,#f6ece7);
+  --mute:light-dark(#6d5a52,#c3b1a9);--card:light-dark(#ffffff,#221a17);
+  --line:light-dark(#efe1db,#3a2d28);--tint:light-dark(var(--soft),#2e1e19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:20px}
+a{color:var(--main)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:14px max(5vw,16px);background:var(--main);color:#fff}
+.brand{font:600 22px Fredoka,sans-serif;color:#fff;text-decoration:none}
+.sub{opacity:.85;font-size:14px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1060px;margin:0 auto}
+.foot{padding:24px max(5vw,16px);color:var(--mute);font-size:13px;text-align:center}
+
+/* home */
+.hero{background:var(--tint);border-bottom:6px solid var(--main)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:0;list-style:none}
+.tile{display:block;padding:20px;border-radius:18px;background:var(--card);border:2px solid var(--line);text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--main)}
+.tile small{color:var(--mute)}
+
+/* lesson head + video */
+.lhead{background:var(--tint)}
+.unit{color:var(--main);font-weight:800;font-size:14px;margin-bottom:6px}
+.video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1b1210;box-shadow:0 18px 40px -18px rgba(80,20,10,.55);margin-top:18px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.poster{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:#fff;text-align:center;padding:20px;
+  background:radial-gradient(circle at 30% 35%,color-mix(in srgb,var(--main) 85%,#fff 15%),var(--main) 45%,#5a160e)}
+.poster p{margin:0;font-size:15px;opacity:.9;max-width:36em}
+.play{width:84px;height:84px;border-radius:50%;border:0;background:#fff;color:var(--main);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .2s}
+.play:hover,.play:focus-visible{transform:scale(1.08)}
+.yt{color:#fff;font-weight:800}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.steps a{padding:8px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line);text-decoration:none;font-weight:800;font-size:14px;color:var(--ink)}
+
+/* sections */
+section.step{border-top:2px dashed var(--line)}
+.tag{display:inline-block;background:var(--main);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;margin-bottom:10px}
+.hint{color:var(--mute);margin:0 0 18px;font-size:16px}
+.hint b{color:var(--ink)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.qs{display:grid;gap:14px}
+.q h3{margin-bottom:6px}
+.starters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.starters span{background:var(--tint);border-radius:8px;padding:2px 10px;font-size:15px}
+textarea{width:100%;min-height:64px;font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus,input:focus{outline:3px solid color-mix(in srgb,var(--main) 45%,transparent);border-color:var(--main)}
+.reveal{margin-top:10px}
+.reveal summary{cursor:pointer;font-weight:800;color:var(--accent);min-height:32px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+.reveal summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px}
+.reveal[open] summary::before{content:"−"}
+.reveal p{margin:8px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--main);background:var(--card);color:var(--main);font:800 15px Nunito,sans-serif;cursor:pointer}
+.btn.solid{background:var(--main);color:#fff}
+.btn:hover{filter:brightness(1.05)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ico{width:44px;padding:0;justify-content:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.bar label{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:15px}
+
+/* word cards */
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.word{display:flex;flex-direction:column;gap:8px;border-top:6px solid var(--main);animation:pop .45s both}
+.word .w{font:600 26px Fredoka,sans-serif;color:var(--main)}
+.word .meta{color:var(--mute);font-size:14px}
+.word .clip{margin:0;font-size:16px;padding-left:12px;border-left:3px solid var(--accent)}
+.word mark,.drill mark{background:color-mix(in srgb,var(--main) 18%,transparent);color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
+.vi{filter:blur(6px);cursor:pointer;transition:filter .25s;user-select:none}
+.vi.on{filter:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.extras{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.extras span{background:var(--tint);border-radius:10px;padding:6px 12px;font-size:15px}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* drills */
+.drills{display:grid;gap:16px}
+.drill .lab{font-size:13px;font-weight:800;color:var(--mute)}
+.sent{font-size:clamp(19px,2.6vw,24px);font-weight:600;margin:4px 0 12px}
+.sent .slot{display:inline-block;background:var(--main);color:#fff;border-radius:8px;padding:0 8px;transition:transform .25s}
+.sent .slot.flip{animation:flip .35s}
+.ab{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:800;margin-right:8px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px dashed var(--main);background:transparent;color:var(--ink);font:700 16px Nunito,sans-serif;cursor:pointer}
+.chip.on{background:var(--main);color:#fff;border-style:solid}
+.turn{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.turn .vq{font-weight:600}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+
+/* check */
+.gaps{display:grid;gap:12px;counter-reset:g}
+.gap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:18px}
+.gap input{font:700 16px Nunito,sans-serif;min-height:44px;width:11em;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.gap input.ok{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.gap input.no{border-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.bank span{border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700}
+.score{font:600 22px Fredoka,sans-serif;color:var(--accent)}
+.notes{font-size:15px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.sent{font-size:19px}.gap input{width:100%}}
+
+/* picture cards in swap drills */
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:12px}
+.pic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:12px 8px;border-radius:16px;border:2px dashed var(--main);background:var(--card);color:var(--ink);cursor:pointer;font:700 16px Nunito,sans-serif;transition:transform .2s,background .2s}
+.pic:hover{transform:translateY(-3px) rotate(-1deg)}
+.pic:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pic img{width:60px;height:60px}
+.pic .hintv{font-size:17px;line-height:1.25;color:var(--mute);font-style:italic;text-align:center}
+.pic .pw{visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;text-align:center}
+.pic.shown .pw{visibility:visible;opacity:1;transform:none}
+.pic.on{border-style:solid;background:var(--tint)}
+.pic.on .pw{color:var(--main)}
+.seg{background:#fff;color:var(--main);border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
