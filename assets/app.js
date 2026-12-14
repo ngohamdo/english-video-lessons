@@ -11,20 +11,37 @@ const store = {
 
 /* ---------- speech (browser voice, en-US) ---------- */
 let slow = store.get('slow') === '1';
-function speak(text, times = 1){
+/* voices: 1 = main voice, 2 = second voice (role-play partner). Edge has many natural voices. */
+const englishVoices = () => ('speechSynthesis' in window ? speechSynthesis.getVoices() : [])
+  .filter(v => /^en/i.test(v.lang))
+  .sort((a, b) => (/natural|online/i.test(b.name) - /natural|online/i.test(a.name)) || a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+function pickVoice(slot){
+  const vs = englishVoices(), want = store.get('voice' + slot);
+  const us = vs.filter(v => /en-US/i.test(v.lang));
+  return vs.find(v => v.name === want) || (String(slot) === '2' ? (us[1] || vs[1]) : null) || us[0] || vs[0];
+}
+function speak(text, times = 1, slot = 1){
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const voices = speechSynthesis.getVoices();
-  const v = voices.find(x => /en-US/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang));
+  const v = pickVoice(slot);
   for (let i = 0; i < times; i++){
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; if (v) u.voice = v; u.rate = slow ? 0.7 : 0.95;
+    u.lang = v ? v.lang : 'en-US'; if (v) u.voice = v; u.rate = slow ? 0.7 : 0.95;
     speechSynthesis.speak(u);
   }
 }
+function fillVoiceMenus(){
+  const vs = englishVoices();
+  document.querySelectorAll('select[data-voice]').forEach(sel => {
+    const slot = sel.dataset.voice, cur = (pickVoice(slot) || {}).name;
+    sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}"${v.name === cur ? ' selected' : ''}>${esc(v.name.replace(/^Microsoft\s+/,'').replace(/\s*Online \(Natural\)/,' (Natural)'))} · ${esc(v.lang)}</option>`).join('')
+                          : '<option>No English voice found</option>';
+  });
+}
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', fillVoiceMenus);
 const SPK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-const sayBtn = (text, label = 'Listen', times = 1) =>
-  `<button class="btn" data-say="${esc(text)}" data-times="${times}" aria-label="${esc(label)}">${SPK}<span>${esc(label)}</span></button>`;
+const sayBtn = (text, label = 'Listen', times = 1, slot = 1) =>
+  `<button class="btn" data-say="${esc(text)}" data-times="${times}" data-slot="${slot}" aria-label="${esc(label)}">${SPK}<span>${esc(label)}</span></button>`;
 
 /* a substitute: picture (or Vietnamese hint) first, word revealed on click */
 function subCard(x){
@@ -41,22 +58,24 @@ function roleplay(R){
   const line = l => l.who === T.student
     ? `<div class="ln me"><span class="who">${esc(l.who)}</span><div><p class="vq">${esc(l.vi)}</p>
         <details class="reveal"><summary>Model line</summary><p>${esc(l.en)}</p><div class="row" style="margin-top:8px">${sayBtn(l.en, 'Listen')}</div></details></div></div>`
-    : `<div class="ln them"><span class="who">${esc(l.who)}</span><div><p class="en">${esc(l.en)}</p>
-        <div class="row">${sayBtn(l.en, 'Listen')}</div></div></div>`;
+    : `<div class="ln them"><span class="who">${esc(l.who)}</span><div><p class="en hide" tabindex="0" role="button" title="Click to show">${esc(l.en)}</p>
+        <div class="row">${sayBtn(l.en, 'Listen', 1, 2)}</div></div></div>`;
   const scenes = R.scenes.map((sc, i) => `
     <div class="card scene"><div class="lab">Scene ${i + 1}${sc.time ? ' · ' + esc(sc.time) : ''}</div>
       <h3>${esc(sc.title)}</h3>${sc.lines.map(line).join('')}</div>`).join('');
   const ft = R.freeTalk ? `
     <div class="card scene"><div class="lab">${esc(R.freeTalk.time || '')}</div><h3>${esc(R.freeTalk.title)}</h3>
       ${R.freeTalk.items.map(f => `<div class="ln them"><span class="who">${esc(T.teacher)}</span><div>
-        <p class="en">${esc(f.q)}</p><p class="vq small">${esc(f.vi || '')}</p>
-        <div class="row">${sayBtn(f.q, 'Listen')}</div>
+        <p class="en hide" tabindex="0" role="button" title="Click to show">${esc(f.q)}</p><p class="vq small">${esc(f.vi || '')}</p>
+        <div class="row">${sayBtn(f.q, 'Listen', 1, 2)}</div>
         <details class="reveal"><summary>Sample answer</summary><p>${esc(f.model)}</p></details></div></div>`).join('')}
     </div>` : '';
   return `<section class="step band" id="s5">
     <span class="tag">Step 5 · Role-play for work</span>
     <h2>${esc(R.title)}</h2>
     <p class="hint">${esc(R.setup)}</p>
+    <p class="hint">Lời của ${esc(T.teacher)} bị làm mờ: <b>nghe trước</b>, bấm vào câu để hiện chữ.</p>
+    <div class="bar"><button class="btn" data-blur="show">Show all lines</button><button class="btn" data-blur="hide">Blur all lines</button></div>
     <div class="drills">${scenes}${ft}</div>
   </section>`;
 }
@@ -166,6 +185,12 @@ function render(L){
       </div>
     </div>
     <nav class="steps"><a href="#s1" data-jump>1 · Describe</a><a href="#s2" data-jump>2 · Words</a><a href="#s3" data-jump>3 · Swap</a><a href="#s4" data-jump>4 · Check</a>${L.roleplay ? '<a href="#s5" data-jump>5 · Role-play</a>' : ''}</nav>
+    <div class="voicebar">
+      <label>Voice <select data-voice="1" aria-label="Main voice"></select></label>
+      ${L.roleplay ? `<label>${esc((L.roleplay.roles || {}).teacher || 'Partner')}'s voice <select data-voice="2" aria-label="Second voice"></select></label>` : ''}
+      <label class="chk"><input type="checkbox" id="slow" ${slow ? 'checked' : ''}> Slow</label>
+      <button class="btn" id="vtest">${SPK}<span>Test</span></button>
+    </div>
   </div></div>
 
   <section class="step band" id="s1">
@@ -179,7 +204,6 @@ function render(L){
     <span class="tag">Step 2 · Words from the clip</span>
     <h2>${L.words.length} words in real sentences</h2>
     <p class="hint">Bấm loa để nghe, nói theo 3 lần. Nghĩa tiếng Việt bị làm mờ: <b>đoán trước</b>, rồi bấm vào để xem.</p>
-    <div class="bar"><label><input type="checkbox" id="slow" ${slow ? 'checked' : ''}> Slow voice</label></div>
     <div class="words">${words}</div>
     ${extras ? `<h3 style="margin-top:22px">Bonus phrases</h3><div class="extras">${extras}</div>` : ''}
   </section>
@@ -210,6 +234,9 @@ function render(L){
   /* notes saved in this browser */
   app.querySelectorAll('textarea[data-k]').forEach(t => t.addEventListener('input', () => store.set(t.dataset.k, t.value)));
 
+  fillVoiceMenus(); setTimeout(fillVoiceMenus, 600);
+  app.querySelectorAll('select[data-voice]').forEach(sel => sel.onchange = () => { store.set('voice' + sel.dataset.voice, sel.value); speak('Hello, nice to meet you.', 1, sel.dataset.voice); });
+  document.getElementById('vtest').onclick = () => speak('Hello, nice to meet you.', 1, 1);
   document.getElementById('slow').onchange = e => { slow = e.target.checked; store.set('slow', slow ? '1' : '0'); };
 
   /* drills */
@@ -240,12 +267,14 @@ function render(L){
 
 /* shared clicks: speech, blurred meanings, in-page jumps */
 app.addEventListener('click', e => {
-  const b = e.target.closest('[data-say]'); if (b && !b.disabled) speak(b.dataset.say, +b.dataset.times || 1);
+  const b = e.target.closest('[data-say]'); if (b && !b.disabled) speak(b.dataset.say, +b.dataset.times || 1, b.dataset.slot || 1);
   const v = e.target.closest('.vi'); if (v) v.classList.toggle('on');
+  const h = e.target.closest('.hide'); if (h) h.classList.toggle('on');
+  const bl = e.target.closest('[data-blur]'); if (bl) app.querySelectorAll('.hide').forEach(x => x.classList.toggle('on', bl.dataset.blur === 'show'));
   const j = e.target.closest('[data-jump]');
   if (j){ e.preventDefault(); document.querySelector(j.getAttribute('href'))?.scrollIntoView({behavior:'smooth'}); }
 });
-app.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.vi')){ e.preventDefault(); e.target.classList.toggle('on'); } });
+app.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.vi, .hide')){ e.preventDefault(); e.target.classList.toggle('on'); } });
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 
 function route(){ const id = location.hash.slice(1); id ? loadLesson(id) : home(); }

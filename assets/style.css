@@ -134,3 +134,10 @@ textarea:focus,input:focus{outline:3px solid color-mix(in srgb,var(--main) 45%,t
 .ln .small{font-size:14px;color:var(--mute)}
 .ln .row{margin-top:0}
 @media(max-width:600px){.ln{grid-template-columns:minmax(0,1fr)}}
+
+/* voice settings + hidden partner lines */
+.voicebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.voicebar label{display:inline-flex;gap:8px;align-items:center;font-weight:800;font-size:15px}
+.voicebar select{font:600 15px Nunito,sans-serif;min-height:40px;max-width:min(320px,70vw);padding:0 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.hide{filter:blur(7px);cursor:pointer;user-select:none;transition:filter .25s}
+.hide.on{filter:none;user-select:auto}
