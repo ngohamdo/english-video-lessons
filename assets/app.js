@@ -35,6 +35,32 @@ function subCard(x){
   return `<button class="pic${o.img ? '' : ' txt'}" data-sub="${esc(o.w)}" aria-label="Picture: guess the word">${face}<span class="pw">${esc(o.w)}</span></button>`;
 }
 
+/* optional step 5: work role-play */
+function roleplay(R){
+  const T = R.roles || { teacher: 'Teacher', student: 'Student' };
+  const line = l => l.who === T.student
+    ? `<div class="ln me"><span class="who">${esc(l.who)}</span><div><p class="vq">${esc(l.vi)}</p>
+        <details class="reveal"><summary>Model line</summary><p>${esc(l.en)}</p><div class="row" style="margin-top:8px">${sayBtn(l.en, 'Listen')}</div></details></div></div>`
+    : `<div class="ln them"><span class="who">${esc(l.who)}</span><div><p class="en">${esc(l.en)}</p>
+        <div class="row">${sayBtn(l.en, 'Listen')}</div></div></div>`;
+  const scenes = R.scenes.map((sc, i) => `
+    <div class="card scene"><div class="lab">Scene ${i + 1}${sc.time ? ' · ' + esc(sc.time) : ''}</div>
+      <h3>${esc(sc.title)}</h3>${sc.lines.map(line).join('')}</div>`).join('');
+  const ft = R.freeTalk ? `
+    <div class="card scene"><div class="lab">${esc(R.freeTalk.time || '')}</div><h3>${esc(R.freeTalk.title)}</h3>
+      ${R.freeTalk.items.map(f => `<div class="ln them"><span class="who">${esc(T.teacher)}</span><div>
+        <p class="en">${esc(f.q)}</p><p class="vq small">${esc(f.vi || '')}</p>
+        <div class="row">${sayBtn(f.q, 'Listen')}</div>
+        <details class="reveal"><summary>Sample answer</summary><p>${esc(f.model)}</p></details></div></div>`).join('')}
+    </div>` : '';
+  return `<section class="step band" id="s5">
+    <span class="tag">Step 5 · Role-play for work</span>
+    <h2>${esc(R.title)}</h2>
+    <p class="hint">${esc(R.setup)}</p>
+    <div class="drills">${scenes}${ft}</div>
+  </section>`;
+}
+
 /* highlight the target word inside a clip sentence */
 function mark(sentence, word){
   const s = esc(sentence), w = esc(word);
@@ -139,7 +165,7 @@ function render(L){
         <a class="yt" href="${ytUrl}" target="_blank" rel="noopener">Open on YouTube ↗</a>
       </div>
     </div>
-    <nav class="steps"><a href="#s1" data-jump>1 · Describe</a><a href="#s2" data-jump>2 · Words</a><a href="#s3" data-jump>3 · Swap</a><a href="#s4" data-jump>4 · Check</a></nav>
+    <nav class="steps"><a href="#s1" data-jump>1 · Describe</a><a href="#s2" data-jump>2 · Words</a><a href="#s3" data-jump>3 · Swap</a><a href="#s4" data-jump>4 · Check</a>${L.roleplay ? '<a href="#s5" data-jump>5 · Role-play</a>' : ''}</nav>
   </div></div>
 
   <section class="step band" id="s1">
@@ -172,7 +198,8 @@ function render(L){
     <div class="gaps">${gaps}</div>
     <div class="bar" style="margin-top:16px"><button class="btn solid" id="check">Check answers</button><button class="btn" id="show">Show answers</button><span class="score" id="score" aria-live="polite"></span></div>
     ${L.teacherNotes ? `<details class="reveal notes"><summary>Teacher notes</summary><p>${esc(L.teacherNotes)}</p></details>` : ''}
-  </section>`;
+  </section>
+  ${L.roleplay ? roleplay(L.roleplay) : ''}`;
 
   /* video: load the YouTube player only when asked */
   document.getElementById('play').onclick = () => {

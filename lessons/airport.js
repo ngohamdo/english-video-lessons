@@ -117,5 +117,49 @@ registerLesson({
     { s: "My flight leaves from ___ five.", a: "gate" }
   ],
 
-  teacherNotes: "Câu trong clip lấy từ phụ đề YouTube của đoạn 0:00–2:37 (phần ở sân bay, trước phòng chờ VIP). Video dài khoảng 9 phút; nếu muốn dạy thêm từ đồ ăn trong phòng chờ thì đổi end thành khoảng 3:30."
+  /* Step 5 (optional): work role-play. Mark's lines are read by the teacher;
+     Tracy answers from the Vietnamese hint, then clicks to see a model line. */
+  roleplay: {
+    title: "Picking up a client at the airport",
+    setup: "Tracy ra sân bay Tân Sơn Nhất đón Mark, khách mua nội thất từ Mỹ. Cô đọc lời Mark (hoặc bấm loa); Tracy nhìn gợi ý tiếng Việt và nói, rồi bấm để so với câu mẫu. Làm xong thì đổi vai.",
+    roles: { teacher: "Mark", student: "Tracy" },
+    scenes: [
+      { title: "Before Mark lands (phone call)", time: "3 min", lines: [
+        { who: "Mark", en: "Hi Tracy, I'm at the gate in Singapore. We're boarding now." },
+        { who: "Tracy", vi: "Chào anh Mark. Chuyến bay của anh mấy giờ đến ạ?", en: "Hi Mark. What time does your flight arrive?" },
+        { who: "Mark", en: "At 2:30, but the departure board says it's delayed by 40 minutes." },
+        { who: "Tracy", vi: "Không sao ạ. Em sẽ xem giờ đến và đợi anh ở cửa ra.", en: "No problem. I'll check the arrival time and wait for you at the exit." }
+      ] },
+      { title: "At arrivals", time: "5 min", lines: [
+        { who: "Tracy", vi: "Chào anh Mark! Chào mừng anh đến TP. Hồ Chí Minh. Chuyến bay thế nào ạ?", en: "Hi Mark! Welcome to Ho Chi Minh City. How was your flight?" },
+        { who: "Mark", en: "Long, but OK. Going through security in Singapore took forever." },
+        { who: "Tracy", vi: "Anh có hành lý ký gửi không, hay chỉ có hành lý xách tay?", en: "Do you have any checked baggage, or just carry-on baggage?" },
+        { who: "Mark", en: "I checked in one suitcase. I'm still waiting for my luggage." },
+        { who: "Tracy", vi: "Hành lý ở băng chuyền số 3. Để em giúp anh với cái va li.", en: "Your luggage is on belt number 3. Let me help you with your suitcase." }
+      ] },
+      { title: "To the hotel", time: "4 min", lines: [
+        { who: "Tracy", vi: "Xe công ty đang đợi bên ngoài. Về khách sạn mất khoảng 30 phút.", en: "Our company car is waiting outside. It's about 30 minutes to the hotel." },
+        { who: "Mark", en: "Great. When can I see the samples?" },
+        { who: "Tracy", vi: "9 giờ sáng mai em đón anh đi xem hàng mẫu ở showroom.", en: "I'll pick you up at 9 tomorrow morning to see the samples at the showroom." },
+        { who: "Mark", en: "Perfect. My departure is on Friday, so we have three days." },
+        { who: "Tracy", vi: "Dạ, tối nay em sẽ gửi anh lịch làm việc.", en: "Sure. I'll send you the schedule tonight." }
+      ] }
+    ],
+    freeTalk: {
+      title: "Mark asks, Tracy answers freely",
+      time: "3 min",
+      items: [
+        { q: "Where can I buy a SIM card?", vi: "Mua SIM ở đâu?",
+          model: "There's a shop near the exit, next to arrivals." },
+        { q: "How long is the drive to the factory?", vi: "Đi xe đến nhà máy mất bao lâu?",
+          model: "It's about one hour by car." },
+        { q: "Can I take some small samples home in my carry-on baggage?", vi: "Mang mẫu nhỏ về bằng hành lý xách tay được không?",
+          model: "Yes, the small ones are fine. We can ship the big ones to you." },
+        { q: "What time should I leave for the airport on Friday?", vi: "Thứ Sáu nên đi ra sân bay lúc mấy giờ?",
+          model: "Your flight leaves at 6 p.m., so let's leave the hotel at 3. You need time to check in and go through security." }
+      ]
+    }
+  },
+
+  teacherNotes: "Bước 5 (role-play) khoảng 15 phút, nối bài với công việc của Tracy; dùng khi còn thời gian. Câu trong clip lấy từ phụ đề YouTube của đoạn 0:00–2:37 (phần ở sân bay, trước phòng chờ VIP). Video dài khoảng 9 phút; nếu muốn dạy thêm từ đồ ăn trong phòng chờ thì đổi end thành khoảng 3:30."
 });
